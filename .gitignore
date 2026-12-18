@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.db
+.venv/
+venv/
+evals/results_llm.json

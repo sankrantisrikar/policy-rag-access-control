@@ -1,0 +1,8 @@
+{
+  "_comment": "DEMO ONLY. Static tokens for local runs and tests. Replace with OAuth or SSO before any real use.",
+  "tokens": {
+    "demo-engineer-token": {"user": "eng_user_1", "role": "engineer"},
+    "demo-hr-token": {"user": "hr_user_1", "role": "hr"},
+    "demo-finance-token": {"user": "fin_user_1", "role": "finance"}
+  }
+}

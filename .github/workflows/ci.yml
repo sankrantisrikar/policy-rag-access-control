@@ -1,0 +1,37 @@
+# NOT EXECUTED in the authoring environment. Treat as unverified until the first run on GitHub.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      # Offline eval. Fails the build if any filtered setting leaks.
+      - run: python evals/run_eval.py --out /tmp/results.json
+      - run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("/tmp/results.json"))
+          for r in report["results"]:
+              if r["setting"] != "hybrid_nofilter":
+                  assert r["permission_attack"]["leak_rate"] == 0.0, r["setting"]
+                  assert r["forbidden_seen_any_question"] == 0, r["setting"]
+          print("leak gate passed")
+          PY
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image
+        run: docker build -t policy-rag-access-control .
